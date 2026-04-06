@@ -2,7 +2,7 @@ from dataclasses import dataclass
 import string
 
 import numpy as np
-from tkinter import *
+import tkinter as tk
 from tkinter import ttk 
 
 
@@ -90,66 +90,73 @@ class Lyric:
     label: ttk.Label
 
 
-def process_guess(*args):
-    guess = guess_var.get().lower().strip(string.punctuation)
-    print(guess)
-    if guess in label_dict.keys():
-        print("You guessed right!")
-        # Clear the entry field 
-        entry.delete(0, "end")
+class LyricGuessingGame():
 
-        # Make it appear in the grid 
-        for lyric_instance in label_dict[guess]:
-            lyric_instance.label.config(
-                text=lyric_instance.lyric_original,
-            ) 
-        # Remove from dictionary 
-        del label_dict[guess]
+    def __init__(self, root: tk.Tk):
+        
+        # Create the main frame 
+        mainframe = ttk.Frame(root)
+        mainframe.grid(row=0, column=0, sticky=(tk.N, tk.W, tk.E, tk.S))
+
+        # Guess label
+        guess_label = ttk.Label(mainframe, text="Enter your guess:").grid(row=0, 
+                                                                        column=NCOLS // 2)
+
+        # Create text entry field 
+        self.guess_var = tk.StringVar()
+        self.guess_var.trace_add("write", self.process_guess)
+        self.entry = ttk.Entry(mainframe, width=10, textvariable=self.guess_var)
+        self.entry.grid(column=NCOLS // 2, row=1)
+
+        # Create labels for all lyrics
+        self.label_dict = {}
+        for ll, lyric in enumerate(lyrics):
+            col = ll //  nrows
+            row = ll % nrows 
+            lyric_label = ttk.Label(mainframe)
+            lyric_label.grid(column=col, row=row + 2,)
+            lyric_label.pack_forget()
+
+            lyric_lower = lyric.lower().strip(string.punctuation)
+            if lyric_lower not in self.label_dict:
+                self.label_dict[lyric_lower] = [
+                    Lyric(
+                        lyric_lower=lyric_lower,
+                        lyric_original=lyric,
+                        label=lyric_label
+                    )
+                ]
+            else:
+                self.label_dict[lyric_lower].append(
+                    Lyric(
+                        lyric_lower=lyric_lower,
+                        lyric_original=lyric,
+                        label=lyric_label
+                    )
+                )
+
+        # Start main loop
+        self.entry.focus()
 
 
-root = Tk()
+    def process_guess(self, *args):
+        guess = self.guess_var.get().lower().strip(string.punctuation)
+        print(guess)
+        if guess in self.label_dict.keys():
+            print("You guessed right!")
+            # Clear the entry field 
+            self.entry.delete(0, "end")
 
-# Create the main frame 
-mainframe = ttk.Frame(root)
-mainframe.grid(row=0, column=0, sticky=(N, W, E, S))
+            # Make it appear in the grid 
+            for lyric_instance in self.label_dict[guess]:
+                lyric_instance.label.config(
+                    text=lyric_instance.lyric_original,
+                ) 
+            # Remove from dictionary 
+            del self.label_dict[guess]
 
-# Guess label
-guess_label = ttk.Label(mainframe, text="Enter your guess:").grid(row=0, 
-                                                                  column=NCOLS // 2)
 
-# Create text entry field 
-guess_var = StringVar()
-guess_var.trace_add("write", process_guess)
-entry = ttk.Entry(mainframe, width=10, textvariable=guess_var)
-entry.grid(column=NCOLS // 2, row=1)
-
-# Create labels for all lyrics
-label_dict = {}
-for ll, lyric in enumerate(lyrics):
-    col = ll //  nrows
-    row = ll % nrows 
-    lyric_label = ttk.Label(mainframe)
-    lyric_label.grid(column=col, row=row + 2,)
-    lyric_label.pack_forget()
-
-    lyric_lower = lyric.lower().strip(string.punctuation)
-    if lyric_lower not in label_dict:
-        label_dict[lyric_lower] = [
-            Lyric(
-                lyric_lower=lyric_lower,
-                lyric_original=lyric,
-                label=lyric_label
-            )
-        ]
-    else:
-        label_dict[lyric_lower].append(
-            Lyric(
-                lyric_lower=lyric_lower,
-                lyric_original=lyric,
-                label=lyric_label
-            )
-        )
-
-# Start main loop
-entry.focus()
-root.mainloop()
+if __name__ == "__main__":
+    root = tk.Tk()
+    LyricGuessingGame(root)
+    root.mainloop()
