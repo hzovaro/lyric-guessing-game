@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 import string
 
-import numpy as np
 import tkinter as tk
 from tkinter import ttk 
 
@@ -81,7 +80,7 @@ lyrics_left = lyrics.copy()
 lyrics_guessed = []
 
 # Figure out how many rows we need 
-nrows = len(lyrics) // NCOLS + int(np.mod(len(lyrics), NCOLS) > 0)
+nrows = len(lyrics) // NCOLS + int((len(lyrics) % NCOLS) > 0)
 
 @dataclass
 class Lyric:
